@@ -2,33 +2,151 @@
 import streamlit as st
 from datetime import date
 
-# =====================================
-# PAGE CONFIGURATION
-# =====================================
+# ==================================
+# PAGE SETTINGS
+# ==================================
 
 st.set_page_config(
     page_title="DK Fintax Accounting",
     page_icon="📊",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# =====================================
+# ==================================
+# COMPACT CSS DESIGN
+# ==================================
+
+st.markdown("""
+<style>
+
+.block-container {
+    padding-top: 1rem;
+    padding-bottom: 0rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+h1 {
+    font-size: 27px !important;
+    padding-bottom: 0px !important;
+}
+
+h2 {
+    font-size: 21px !important;
+}
+
+h3 {
+    font-size: 16px !important;
+}
+
+div[data-testid="stMetric"] {
+    background: rgba(128,128,128,0.08);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(128,128,128,0.2);
+}
+
+div[data-testid="stMetricValue"] {
+    font-size: 23px;
+}
+
+div[data-testid="stMetricLabel"] {
+    font-size: 13px;
+}
+
+div[data-testid="stVerticalBlock"] {
+    gap: 0.6rem;
+}
+
+hr {
+    margin-top: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# ==================================
 # HEADER
-# =====================================
+# ==================================
 
-st.title("🏢 DK Fintax Solution")
-st.caption("Accounting & Financial Management System")
+header_left, header_right = st.columns([4, 1])
 
-st.divider()
+with header_left:
+    st.title("🏢 DK Fintax Solution")
+    st.caption("Accounting & Financial Management System")
 
-# =====================================
-# SIDEBAR MENU
-# =====================================
+with header_right:
+    st.write("")
+    st.write("")
+    period = st.selectbox(
+        "📅 Financial Period",
+        ["Monthly", "Quarterly", "Yearly"]
+    )
 
-st.sidebar.title("📋 MAIN MENU")
+# ==================================
+# PERIOD FILTER
+# ==================================
+
+today = date.today()
+
+if period == "Monthly":
+
+    p1, p2, space = st.columns([1, 1, 4])
+
+    with p1:
+        month = st.selectbox(
+            "Month",
+            range(1, 13),
+            index=today.month - 1,
+            format_func=lambda x: date(2000, x, 1).strftime("%b")
+        )
+
+    with p2:
+        year = st.selectbox(
+            "Year",
+            range(2020, 2036),
+            index=min(today.year - 2020, 15)
+        )
+
+elif period == "Quarterly":
+
+    p1, p2, space = st.columns([1, 1, 4])
+
+    with p1:
+        quarter = st.selectbox(
+            "Quarter",
+            ["Q1 Apr-Jun", "Q2 Jul-Sep",
+             "Q3 Oct-Dec", "Q4 Jan-Mar"]
+        )
+
+    with p2:
+        year = st.selectbox(
+            "Financial Year",
+            range(2020, 2036),
+            index=min(today.year - 2020, 15)
+        )
+
+else:
+
+    p1, space = st.columns([1, 5])
+
+    with p1:
+        year = st.selectbox(
+            "Financial Year",
+            range(2020, 2036),
+            index=min(today.year - 2020, 15)
+        )
+
+# ==================================
+# SIDEBAR
+# ==================================
+
+st.sidebar.title("📋 DK FINTAX")
 
 menu = st.sidebar.radio(
-    "Select Module",
+    "MAIN MENU",
     [
         "Dashboard",
         "Sales",
@@ -43,225 +161,83 @@ menu = st.sidebar.radio(
     ]
 )
 
-# =====================================
+# ==================================
 # DASHBOARD
-# =====================================
+# ==================================
 
 if menu == "Dashboard":
 
-    # Header and filter on right
-    left, right = st.columns([5, 1])
+    st.subheader("📊 Financial Dashboard")
+
+    # FIRST ROW
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("💰 Total Sales", "₹0.00")
+    c2.metric("🛒 Total Purchase", "₹0.00")
+    c3.metric("💸 Total Expenses", "₹0.00")
+
+    # SECOND ROW
+    c4, c5, c6 = st.columns(3)
+
+    c4.metric("📈 Net Profit", "₹0.00")
+    c5.metric("🧾 GST Payable", "₹0.00")
+    c6.metric("👥 Receivables", "₹0.00")
+
+    st.divider()
+
+    # BUSINESS OVERVIEW
+    st.subheader("📌 Business Overview")
+
+    left, right = st.columns(2)
 
     with left:
-        st.header("📊 Financial Dashboard")
-
-    today = date.today()
-
-    with right:
-
-        filter_type = st.selectbox(
-            "📅 Period",
-            ["Monthly", "Quarterly", "Yearly"],
-            key="period_filter"
-        )
-
-        if filter_type == "Monthly":
-
-            selected_month = st.selectbox(
-                "Month",
-                range(1, 13),
-                index=today.month - 1,
-                format_func=lambda x: date(
-                    2000, x, 1
-                ).strftime("%b"),
-                key="month_filter"
-            )
-
-            selected_year = st.selectbox(
-                "Year",
-                range(2020, 2036),
-                index=today.year - 2020,
-                key="month_year"
-            )
-
-        elif filter_type == "Quarterly":
-
-            selected_quarter = st.selectbox(
-                "Quarter",
-                [
-                    "Q1 (Apr-Jun)",
-                    "Q2 (Jul-Sep)",
-                    "Q3 (Oct-Dec)",
-                    "Q4 (Jan-Mar)"
-                ],
-                key="quarter_filter"
-            )
-
-            selected_year = st.selectbox(
-                "Financial Year",
-                range(2020, 2036),
-                index=min(today.year - 2020, 15),
-                key="quarter_year"
-            )
-
-        else:
-
-            selected_year = st.selectbox(
-                "Financial Year",
-                range(2020, 2036),
-                index=min(today.year - 2020, 15),
-                key="annual_year"
-            )
-
-    st.divider()
-
-    # =================================
-    # FINANCIAL SUMMARY
-    # =================================
-
-    st.subheader("💼 Financial Summary")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "💰 Total Sales",
-        "₹0.00"
-    )
-
-    col2.metric(
-        "🛒 Total Purchase",
-        "₹0.00"
-    )
-
-    col3.metric(
-        "💸 Total Expenses",
-        "₹0.00"
-    )
-
-    col4, col5, col6 = st.columns(3)
-
-    col4.metric(
-        "📈 Net Profit",
-        "₹0.00"
-    )
-
-    col5.metric(
-        "🧾 GST Payable",
-        "₹0.00"
-    )
-
-    col6.metric(
-        "👥 Receivables",
-        "₹0.00"
-    )
-
-    st.divider()
-
-    # =================================
-    # BUSINESS OVERVIEW
-    # =================================
-
-    st.subheader("📊 Business Overview")
-
-    left_box, right_box = st.columns(2)
-
-    with left_box:
-
         st.info("💰 Sales & Purchase Summary")
-
         st.write("Total Sales: ₹0.00")
         st.write("Total Purchase: ₹0.00")
 
-    with right_box:
-
+    with right:
         st.info("💳 Payment Summary")
-
         st.write("Customer Receivables: ₹0.00")
         st.write("GST Payable: ₹0.00")
 
-    st.divider()
+    st.caption("© DK Fintax Solution | Accounting Management System")
 
-    st.success(
-        "Welcome to DK Fintax Accounting Software!"
-    )
-
-# =====================================
-# SALES MODULE
-# =====================================
+# ==================================
+# OTHER MODULES
+# ==================================
 
 elif menu == "Sales":
-
-    st.header("💰 Sales Management")
-    st.info("Sales invoice module coming soon.")
-
-# =====================================
-# PURCHASE MODULE
-# =====================================
+    st.subheader("💰 Sales Management")
+    st.info("Sales module coming soon.")
 
 elif menu == "Purchase":
-
-    st.header("🛒 Purchase Management")
-    st.info("Purchase entry module coming soon.")
-
-# =====================================
-# EXPENSE MODULE
-# =====================================
+    st.subheader("🛒 Purchase Management")
+    st.info("Purchase module coming soon.")
 
 elif menu == "Expenses":
-
-    st.header("💸 Expense Management")
-    st.info("Expense entry module coming soon.")
-
-# =====================================
-# CUSTOMER MODULE
-# =====================================
+    st.subheader("💸 Expense Management")
+    st.info("Expense module coming soon.")
 
 elif menu == "Customers":
-
-    st.header("👥 Customer Management")
-    st.info("Customer master module coming soon.")
-
-# =====================================
-# SUPPLIER MODULE
-# =====================================
+    st.subheader("👥 Customer Management")
+    st.info("Customer module coming soon.")
 
 elif menu == "Suppliers":
-
-    st.header("🏭 Supplier Management")
-    st.info("Supplier master module coming soon.")
-
-# =====================================
-# INVENTORY MODULE
-# =====================================
+    st.subheader("🏭 Supplier Management")
+    st.info("Supplier module coming soon.")
 
 elif menu == "Inventory":
-
-    st.header("📦 Inventory Management")
+    st.subheader("📦 Inventory Management")
     st.info("Inventory module coming soon.")
 
-# =====================================
-# BANKING MODULE
-# =====================================
-
 elif menu == "Banking":
-
-    st.header("🏦 Banking Management")
+    st.subheader("🏦 Banking Management")
     st.info("Banking module coming soon.")
 
-# =====================================
-# GST MODULE
-# =====================================
-
 elif menu == "GST":
-
-    st.header("🧾 GST Management")
+    st.subheader("🧾 GST Management")
     st.info("GST module coming soon.")
 
-# =====================================
-# REPORTS MODULE
-# =====================================
-
 elif menu == "Reports":
-
-    st.header("📊 Financial Reports")
-    st.info("Financial reporting module coming soon.")
+    st.subheader("📊 Financial Reports")
+    st.info("Reports module coming soon.")
