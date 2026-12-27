@@ -1,4 +1,4 @@
-
+from datetime import date
 # Compact period filter - Top Right
 
 today = date.today()
