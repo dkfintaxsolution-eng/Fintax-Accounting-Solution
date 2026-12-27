@@ -218,9 +218,156 @@ elif menu == "Expenses":
     st.subheader("💸 Expense Management")
     st.info("Expense module coming soon.")
 
+
 elif menu == "Customers":
-    st.subheader("👥 Customer Management")
-    st.info("Customer module coming soon.")
+
+    st.subheader("👥 Customer Master")
+    st.caption("Customer Registration & Management")
+
+    if "customers" not in st.session_state:
+        st.session_state.customers = []
+
+    st.markdown("### ➕ Add New Customer")
+
+    with st.form("customer_form", clear_on_submit=True):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            customer_name = st.text_input(
+                "Customer / Company Name *"
+            )
+
+            gstin = st.text_input(
+                "GSTIN",
+                max_chars=15
+            )
+
+            mobile = st.text_input(
+                "Mobile Number *",
+                max_chars=10
+            )
+
+            email = st.text_input(
+                "Email Address"
+            )
+
+            billing_address = st.text_area(
+                "Billing Address"
+            )
+
+        with col2:
+            state = st.selectbox(
+                "State",
+                [
+                    "Select State",
+                    "Haryana",
+                    "Delhi",
+                    "Uttar Pradesh",
+                    "Rajasthan",
+                    "Punjab",
+                    "Maharashtra",
+                    "Gujarat",
+                    "Karnataka",
+                    "Other"
+                ]
+            )
+
+            pin_code = st.text_input(
+                "PIN Code",
+                max_chars=6
+            )
+
+            shipping_address = st.text_area(
+                "Shipping Address"
+            )
+
+            opening_balance = st.number_input(
+                "Opening Balance (₹)",
+                min_value=0.0,
+                value=0.0,
+                step=100.0
+            )
+
+        submitted = st.form_submit_button(
+            "💾 Save Customer",
+            use_container_width=True
+        )
+
+        if submitted:
+
+            if not customer_name.strip():
+                st.error("Please enter Customer / Company Name.")
+
+            elif not mobile.isdigit() or len(mobile) != 10:
+                st.error("Enter a valid 10-digit mobile number.")
+
+            elif gstin and len(gstin.strip()) != 15:
+                st.error("GSTIN must contain 15 characters.")
+
+            elif pin_code and (
+                not pin_code.isdigit() or len(pin_code) != 6
+            ):
+                st.error("Enter a valid 6-digit PIN Code.")
+
+            elif state == "Select State":
+                st.error("Please select a State.")
+
+            else:
+                customer_id = (
+                    f"CUST-{len(st.session_state.customers) + 1:04d}"
+                )
+
+                customer = {
+                    "Customer ID": customer_id,
+                    "Customer / Company Name": customer_name.strip(),
+                    "GSTIN": gstin.strip().upper(),
+                    "Mobile Number": mobile,
+                    "Email Address": email.strip(),
+                    "Billing Address": billing_address.strip(),
+                    "State": state,
+                    "PIN Code": pin_code,
+                    "Shipping Address": shipping_address.strip(),
+                    "Opening Balance": opening_balance
+                }
+
+                st.session_state.customers.append(customer)
+
+                st.success(
+                    f"Customer {customer_name} saved successfully!"
+                )
+
+    st.divider()
+
+    st.markdown("### 📋 Customer List")
+
+    customers = st.session_state.customers
+
+    if customers:
+
+        search = st.text_input(
+            "🔍 Search Customer",
+            placeholder="Search by name or GSTIN"
+        )
+
+        filtered_customers = [
+            c for c in customers
+            if search.lower() in (
+                c["Customer / Company Name"] + " " +
+                c["GSTIN"]
+            ).lower()
+        ]
+
+        st.write(f"Total Customers: {len(customers)}")
+
+        st.dataframe(
+            filtered_customers,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No customers added yet.")
 
 elif menu == "Suppliers":
     st.subheader("🏭 Supplier Management")
